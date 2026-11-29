@@ -26,13 +26,13 @@
 <link rel="preload" as="image" href="../assets/samuel/capa-recorte.webp" imagesrcset="../assets/samuel/capa-recorte-900.webp 900w, ../assets/samuel/capa-recorte.webp 1600w" imagesizes="(min-width: 761px) 120svh, 80svh" fetchpriority="high">
 <link rel="preload" as="fetch" href="../assets/marca/assinatura-tinta.webp" crossorigin>
 <!-- ?v= força a CDN da Hostinger a buscar a versão nova: mude o número a cada envio de CSS/JS -->
-<link rel="stylesheet" href="css/site.css?v=20261122-2">
+<link rel="stylesheet" href="css/site.css?v=20261129-1">
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/SplitText.min.js" defer></script>
 <script src="https://unpkg.com/lenis@1.3.27/dist/lenis.min.js" defer></script>
 <script src="../assets/contato.js" defer></script>
-<script type="module" src="js/main.js?v=20261122-2"></script>
+<script type="module" src="js/main.js?v=20261129-1"></script>
 </head>
 <body>
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
@@ -83,8 +83,33 @@
            sizes="(min-width: 761px) 20vw, 60vw" width="800" height="1067"
            alt="Samuel de camisa branca, encostado numa mesa de madeira com um notebook">
     </figure>
-    <p class="about-note" data-reveal>Faço isso através de um processo documentado etapa por etapa, com criatividade e design.</p>
+    <p class="about-note" data-reveal>Uma marca à altura do que você já entrega te ajuda a cobrar o preço justo, ser escolhido por quem compra e a se comunicar com consistência.</p>
     <img class="about-flora" data-drift="-10" loading="lazy" decoding="async" src="../assets/flora/vermelha-04.webp" width="769" height="1400" alt="">
+  </section>
+
+  <!-- Por quê, Como, O quê: três arcos que se desenham com a rolagem, de dentro para fora.
+       A ordem no HTML é a de leitura (Por quê primeiro); na tela, o Por quê fica no arco de dentro. -->
+  <section class="why" id="essencia" aria-labelledby="essencia-t" data-theme="light" data-arcs>
+    <div class="why-stage" data-arcs-stage>
+      <h2 class="why-title" id="essencia-t"><span data-arcs-word>Por quê</span>, <span data-arcs-word>Como</span>, <span data-arcs-word>O quê</span></h2>
+      <svg class="why-arcs" aria-hidden="true" focusable="false">
+        <path data-arc pathLength="1"/><path data-arc pathLength="1"/><path data-arc pathLength="1"/>
+      </svg>
+      <ol class="why-rings">
+        <li class="why-ring" data-ring>
+          <h3>Por quê</h3>
+          <p>Inspirar relações de consumo mais humanas, onde a marca beneficia a vida de pessoas com verdade, empatia e arte.</p>
+        </li>
+        <li class="why-ring" data-ring>
+          <h3>Como</h3>
+          <p>Faço isso através de um processo documentado etapa por etapa, com criatividade e design.</p>
+        </li>
+        <li class="why-ring" data-ring>
+          <h3>O quê</h3>
+          <p>Construo estratégias de marca alinhadas aos objetivos do negócio, que manifestam sua linguagem e identidade.</p>
+        </li>
+      </ol>
+    </div>
   </section>
 
   <!-- Serviços: lista em acordeão; com mouse, uma prévia de projeto segue o cursor -->
@@ -93,38 +118,91 @@
       <h2 class="svc-title" id="servicos-t">Como construo <br>a sua marca</h2>
       <p class="svc-intro" data-reveal>Trabalho com negócios autorais, feitos por quem trata o produto como ofício. Você pode contratar os serviços separadamente, conforme o momento do seu negócio, ou reunir todos em um projeto completo de construção de marca.</p>
     </div>
-    <ol class="svc-list" data-accordion>
-      <li class="svc" data-preview="../assets/projetos/victor-santos/capa-640.webp">
-        <h3><button class="svc-btn" type="button" aria-expanded="false" aria-controls="svc-1">Estratégia de marca</button></h3>
-        <div class="svc-body" id="svc-1"><div class="svc-inner">
-          <p><strong>O fundamento para marcas que não querem ser apenas mais uma na multidão.</strong> Mergulho na essência do seu negócio e defino posicionamento, público, diferenciais e território de atuação.</p>
-          <a class="btn" href="#contato" data-service="Estratégia de marca">Conversar sobre este serviço</a>
-        </div></div>
-      </li>
-      <li class="svc" data-preview="../assets/projetos/lets-dance/capa-640.webp">
-        <h3><button class="svc-btn" type="button" aria-expanded="false" aria-controls="svc-2">Identidade verbal</button></h3>
-        <div class="svc-body" id="svc-2"><div class="svc-inner">
-          <p><strong>Dou palavras à estratégia.</strong> Defino como a marca se chama, o que ela defende e como ela fala: naming, manifesto, voz e tom, slogan e frases.</p>
-          <a class="btn" href="#contato" data-service="Identidade verbal">Conversar sobre este serviço</a>
-        </div></div>
-      </li>
-      <li class="svc" data-preview="../assets/projetos/entremeio/capa-640.webp">
-        <h3><button class="svc-btn" type="button" aria-expanded="false" aria-controls="svc-3">Identidade visual</button></h3>
-        <div class="svc-body" id="svc-3"><div class="svc-inner">
-          <p><strong>Dou forma à estratégia.</strong> Um sistema visual e um brandbook que mantêm tudo coerente: logotipo e variações, cores, tipografia, ilustrações, fotografia e aplicações.</p>
-          <a class="btn" href="#contato" data-service="Identidade visual">Conversar sobre este serviço</a>
-        </div></div>
-      </li>
-      <li class="svc" data-preview="../assets/projetos/victor-santos/papelaria-640.webp">
-        <h3><button class="svc-btn" type="button" aria-expanded="false" aria-controls="svc-4">Desdobramentos</button></h3>
-        <div class="svc-body" id="svc-4"><div class="svc-inner">
-          <!-- provisório: confirmar com o Samuel o texto e as peças deste serviço -->
-          <p><strong>A marca aplicada onde o cliente encontra o seu negócio.</strong> Levo a identidade para as peças do dia a dia, mantendo a mesma voz e a mesma forma em cada uma delas.</p>
-          <a class="btn" href="#contato" data-service="Desdobramentos">Conversar sobre este serviço</a>
-        </div></div>
-      </li>
-    </ol>
-    <div class="svc-preview" aria-hidden="true" data-preview-box><img alt="" width="640" height="360"></div>
+    <!-- Cada serviço: número, nome, frase-chave, texto, o que entra e o convite.
+         No desktop as fotos ficam numa coluna fixa e a próxima sobe por cima com a rolagem.
+         Fotos provisórias: peças de projetos já feitos, até haver imagens próprias de cada serviço. -->
+    <div class="svc-list" data-services>
+      <div class="svc">
+        <div class="svc-top">
+          <p class="svc-n" aria-hidden="true">(01)</p>
+          <h3 class="svc-name">Estratégia de marca</h3>
+        </div>
+        <figure class="svc-fig" data-svc-fig>
+          <img loading="lazy" decoding="async" src="../assets/servicos/estrategia-640.webp"
+               srcset="../assets/servicos/estrategia-640.webp 640w, ../assets/servicos/estrategia-960.webp 960w"
+               sizes="(min-width: 1024px) 38vw, 92vw" width="640" height="800"
+               alt="Páginas do brandbook do Victor Santos com voz da marca, cores e tipografia">
+          <figcaption>Projeto Victor Santos</figcaption>
+        </figure>
+        <div class="svc-body" data-svc-body>
+          <p class="svc-lead">O fundamento para marcas que não querem ser apenas mais uma na multidão.</p>
+          <p class="svc-desc">Mergulho na essência do seu negócio e defino o lugar que ele ocupa no mercado e na vida de quem compra.</p>
+          <h4 class="svc-inc-t">O que entra</h4>
+          <ul class="svc-inc"><li>Posicionamento</li><li>Público</li><li>Diferenciais</li><li>Território de atuação</li></ul>
+          <a class="svc-cta" href="#contato" data-service="Estratégia de marca">Conversar sobre este serviço <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+      <div class="svc">
+        <div class="svc-top">
+          <p class="svc-n" aria-hidden="true">(02)</p>
+          <h3 class="svc-name">Identidade verbal</h3>
+        </div>
+        <figure class="svc-fig" data-svc-fig>
+          <img loading="lazy" decoding="async" src="../assets/servicos/verbal-640.webp"
+               srcset="../assets/servicos/verbal-640.webp 640w, ../assets/servicos/verbal-960.webp 960w"
+               sizes="(min-width: 1024px) 38vw, 92vw" width="640" height="800"
+               alt="Posts do Espaço Let’s Dance com as frases “Confie no movimento” e “Aqui você constrói a sua energia”">
+          <figcaption>Projeto Let’s Dance</figcaption>
+        </figure>
+        <div class="svc-body" data-svc-body>
+          <p class="svc-lead">Dou palavras à estratégia.</p>
+          <p class="svc-desc">Defino como a marca se chama, o que ela defende e como ela fala.</p>
+          <h4 class="svc-inc-t">O que entra</h4>
+          <ul class="svc-inc"><li>Naming</li><li>Manifesto</li><li>Voz e tom</li><li>Slogan e frases</li></ul>
+          <a class="svc-cta" href="#contato" data-service="Identidade verbal">Conversar sobre este serviço <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+      <div class="svc">
+        <div class="svc-top">
+          <p class="svc-n" aria-hidden="true">(03)</p>
+          <h3 class="svc-name">Identidade visual</h3>
+        </div>
+        <figure class="svc-fig" data-svc-fig>
+          <img loading="lazy" decoding="async" src="../assets/servicos/visual-640.webp"
+               srcset="../assets/servicos/visual-640.webp 640w, ../assets/servicos/visual-960.webp 960w"
+               sizes="(min-width: 1024px) 38vw, 92vw" width="640" height="800"
+               alt="Logotipo da Pousada Entremeio, com a araucária entre as palavras entre e meio">
+          <figcaption>Projeto Entremeio</figcaption>
+        </figure>
+        <div class="svc-body" data-svc-body>
+          <p class="svc-lead">Dou forma à estratégia.</p>
+          <p class="svc-desc">Um sistema visual e um brandbook que mantêm tudo coerente, do logotipo às aplicações.</p>
+          <h4 class="svc-inc-t">O que entra</h4>
+          <ul class="svc-inc"><li>Logotipo e variações</li><li>Cores e tipografia</li><li>Ilustrações e fotografia</li><li>Aplicações e brandbook</li></ul>
+          <a class="svc-cta" href="#contato" data-service="Identidade visual">Conversar sobre este serviço <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+      <div class="svc">
+        <div class="svc-top">
+          <p class="svc-n" aria-hidden="true">(04)</p>
+          <h3 class="svc-name">Desdobramentos</h3>
+        </div>
+        <figure class="svc-fig" data-svc-fig>
+          <img loading="lazy" decoding="async" src="../assets/servicos/desdobramentos-640.webp"
+               srcset="../assets/servicos/desdobramentos-640.webp 640w, ../assets/servicos/desdobramentos-960.webp 960w"
+               sizes="(min-width: 1024px) 38vw, 92vw" width="640" height="800"
+               alt="Lacres de cera dourado e prateado sobre papelaria com ilustrações de flores">
+          <figcaption>Projeto Samuel Cipriano Studio</figcaption>
+        </figure>
+        <div class="svc-body" data-svc-body>
+          <p class="svc-lead">A marca aplicada onde o cliente encontra o seu negócio.</p>
+          <p class="svc-desc">O projeto termina na entrega, mas a relação continua. Mantenho a marca bem aplicada no dia a dia, com a mesma voz e a mesma forma em cada peça.</p>
+          <h4 class="svc-inc-t">O que entra</h4>
+          <ul class="svc-inc"><li>Embalagens</li><li>Direção de arte</li><li>Consultoria contínua</li></ul>
+          <a class="svc-cta" href="#contato" data-service="Desdobramentos">Conversar sobre este serviço <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </div>
   </section>
 
   <!-- Projetos: um por tela; o próximo sobe por cima do anterior -->
@@ -156,14 +234,30 @@
     </article>
   </section>
 
-  <!-- Depoimentos (provisório: os cartões aguardam depoimentos reais autorizados) -->
-  <section class="quotes on-blue" id="depoimentos" aria-labelledby="depoimentos-t" data-theme="dark" data-hscroll data-placeholder="true">
+  <!-- Depoimentos: textos enviados pelos clientes, sem edição; o trecho sublinhado é só ênfase -->
+  <section class="quotes on-blue" id="depoimentos" aria-labelledby="depoimentos-t" data-theme="dark">
     <h2 class="quotes-title" id="depoimentos-t" data-split>Depoimentos de quem já construiu algo comigo:</h2>
-    <ul class="q-track" data-track tabindex="0" aria-label="Depoimentos, role para o lado">
-      <li class="q-card"><span class="sr-only">Depoimento em breve</span></li>
-      <li class="q-card"><span class="sr-only">Depoimento em breve</span></li>
-      <li class="q-card"><span class="sr-only">Depoimento em breve</span></li>
-      <li class="q-card"><span class="sr-only">Depoimento em breve</span></li>
+    <ul class="q-list">
+      <li class="q-card" data-reveal>
+        <figure>
+          <span class="q-mark" aria-hidden="true">“</span>
+          <blockquote>
+            <p>Samuel,</p>
+            <p>Incrível a sua sensibilidade para o redesign do Clube Levida. Você conseguiu expressar na marca, toda a essência desse novo momento da empresa. Cada detalhe, desde a fonte utilizada, a leveza do dente de leão, até as novas tonalidades das cores utilizadas. <span class="q-hi">Você entendeu perfeitamente o nosso propósito e traduziu cada detalhe na nova identidade.</span></p>
+            <p>Ficou simplesmente incrível!! Superou nossas expectativas! Amamos!</p>
+          </blockquote>
+          <figcaption><span class="q-name">Alexandra Manfredini</span><span class="q-role">CEO, Clube Levida</span></figcaption>
+        </figure>
+      </li>
+      <li class="q-card" data-reveal style="--i: 2">
+        <figure>
+          <span class="q-mark" aria-hidden="true">“</span>
+          <blockquote>
+            <p>Tive a oportunidade de trabalhar com o Samuel e acompanhar parte do seu desenvolvimento profissional. Durante esse período, compartilhamos projetos, desafios e experiências que contribuíram para a construção da sua trajetória. Acredito que o crescimento profissional é resultado da capacidade de aprender, evoluir e transformar conhecimento em prática. <span class="q-hi">Desejo que o Samuel continue evoluindo, construindo sua história com responsabilidade, dedicação e excelência.</span></p>
+          </blockquote>
+          <figcaption><span class="q-name">Daniele Reily</span><span class="q-role">CEO, VOIA</span></figcaption>
+        </figure>
+      </li>
     </ul>
   </section>
 

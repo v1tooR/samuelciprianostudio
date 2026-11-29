@@ -1,7 +1,7 @@
 // Ponto de entrada único. Camadas, de baixo para cima:
 // 1) HTML/CSS mostram tudo (estado final); 2) IO revela blocos; 3) a assinatura se escreve
 // por canvas (capa ao abrir, rodapé com a rolagem), sem depender de biblioteca; 4) GSAP, se
-// carregou, sobe textos por máscara, faz parallax e o trilho dos depoimentos; 5) Lenis só com
+// carregou, sobe textos por máscara, faz parallax e fixa a tela dos arcos (Por quê, Como, O quê); 5) Lenis só com
 // ponteiro fino e movimento livre. Sem GSAP/Lenis o site continua completo e navegável.
 
 const mq = (q) => window.matchMedia(q);
@@ -176,21 +176,15 @@ function ScrollInk(section, color) {
 }
 
 /* ---------------------------------------------------------------- serviços */
-// Acordeão (um aberto por vez) + prévia de projeto que segue o cursor (só com mouse).
+// Blocos numerados. No desktop as fotos ficam empilhadas numa coluna fixa: a foto do serviço
+// seguinte sobe por cima (recorte de baixo para cima) conforme o título dele chega na tela.
+// No celular cada foto está no seu bloco e se revela ao entrar. Sem JS: tudo visível.
 function Services(list) {
   const ac = new AbortController();
   const { signal } = ac;
-  const items = [...list.querySelectorAll('.svc')];
-  const setOpen = (li, open) => {
-    li.classList.toggle('is-open', open);
-    li.querySelector('.svc-btn').setAttribute('aria-expanded', String(open));
-  };
-  items.forEach((li) => {
-    li.querySelector('.svc-btn').addEventListener('click', () => {
-      const open = !li.classList.contains('is-open');
-      items.forEach((o) => setOpen(o, o === li && open));
-    }, { signal });
-  });
+  const items = [...list.querySelectorAll('.svc')].map((el) => ({
+    top: el.querySelector('.svc-top'), fig: el.querySelector('[data-svc-fig]'), img: el.querySelector('[data-svc-fig] img'),
+  }));
 
   // "Conversar sobre este serviço" já deixa o assunto escrito no formulário
   list.querySelectorAll('[data-service]').forEach((a) => a.addEventListener('click', () => {
@@ -198,46 +192,101 @@ function Services(list) {
     if (msg && !msg.value.trim()) msg.value = `Tenho interesse em ${a.dataset.service}. `;
   }, { signal }));
 
-  const box = document.querySelector('[data-preview-box]');
-  if (box && mq('(hover: hover) and (pointer: fine)').matches) {
-    const img = box.querySelector('img');
-    // a prévia fica logo abaixo e à direita da ponta do cursor, como nas telas de referência
-    const OX = -22, OY = -26;
-    let x = 0, y = 0, tx = 0, ty = 0, raf = 0, active = null;
-    const loop = () => {
-      const k = reduce() ? 1 : 0.18;
-      x += (tx - x) * k; y += (ty - y) * k;
-      box.style.translate = `${x + OX}px ${y + OY}px`;
-      raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.3 ? requestAnimationFrame(loop) : 0;
-    };
-    const move = (e) => { tx = e.clientX; ty = e.clientY; if (!raf) raf = requestAnimationFrame(loop); };
-    items.forEach((li) => {
-      const btn = li.querySelector('.svc-btn');
-      btn.addEventListener('pointerenter', (e) => {
-        if (!box.classList.contains('is-on')) { x = tx = e.clientX; y = ty = e.clientY; box.style.translate = `${x + OX}px ${y + OY}px`; }
-        if (active !== li) { img.src = li.dataset.preview; active = li; }
-        items.forEach((o) => o.classList.toggle('is-hover', o === li));
-        box.classList.add('is-on');
-      }, { signal });
-      btn.addEventListener('pointerleave', () => { box.classList.remove('is-on'); li.classList.remove('is-hover'); }, { signal });
+  const desktop = mq('(min-width: 1024px)');
+  let near = false, queued = false;
+  const paint = (it, p) => {
+    it.fig.style.clipPath = p >= 1 ? 'inset(0 0 0 0)' : `inset(${((1 - p) * 100).toFixed(2)}% 0 0 0)`;
+    it.img.style.scale = reduce() ? '' : (1.12 - 0.12 * p).toFixed(4);
+  };
+  const update = () => {
+    queued = false;
+    const vh = window.innerHeight, wide = desktop.matches, still = reduce();
+    items.forEach((it, i) => {
+      if (wide && i === 0) { paint(it, 1); return; } // a primeira foto já está no lugar
+      if (!wide && still) { paint(it, 1); return; }  // celular sem movimento: nada escondido
+      // desktop: pelo título do serviço (a foto está fixa); celular: pela própria foto
+      const y = (wide ? it.top : it.fig).getBoundingClientRect().top;
+      let p = wide ? clamp01((vh * 0.95 - y) / (vh * 0.5)) : clamp01((vh * 1.02 - y) / (vh * 0.42));
+      if (still) p = p >= 0.5 ? 1 : 0; // movimento reduzido: troca seca, sem deslizar
+      paint(it, p);
     });
-    list.addEventListener('pointermove', move, { signal, passive: true });
-    window.addEventListener('scroll', () => box.classList.remove('is-on'), { signal, passive: true });
-    // pré-carrega as prévias quando a lista se aproxima
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); items.forEach((li) => { new Image().src = li.dataset.preview; }); } }, { rootMargin: '50% 0px' });
-    io.observe(list);
-    signal.addEventListener('abort', () => { io.disconnect(); cancelAnimationFrame(raf); });
-  }
+  };
+  const onScroll = () => { if (near && !queued) { queued = true; requestAnimationFrame(update); } };
+  // só trabalha enquanto a lista está perto da tela
+  const io = new IntersectionObserver(([e]) => { near = e.isIntersecting; if (near) onScroll(); }, { rootMargin: '25% 0px' });
+  io.observe(list);
+  window.addEventListener('scroll', onScroll, { passive: true, signal });
+  window.addEventListener('resize', onScroll, { passive: true, signal });
+  desktop.addEventListener('change', onScroll, { signal });
+  update();
+  signal.addEventListener('abort', () => {
+    io.disconnect();
+    items.forEach((it) => { it.fig.style.clipPath = ''; it.img.style.scale = ''; });
+  });
   return { destroy: () => ac.abort() };
 }
 
+/* ---------------------------------------------------------------- Por quê, Como, O quê */
+// Três semicírculos concêntricos, centrados no pé da tela. Cada raio é calculado a partir da
+// posição real do texto: o arco passa logo acima do título do anel e o centro desce o quanto
+// for preciso para a primeira linha do texto caber dentro do arco. O traço se desenha do topo
+// para os dois lados (dasharray centrado, pathLength = 1). Sem GSAP, os arcos aparecem prontos.
+function Arcs(section) {
+  const stage = section.querySelector('[data-arcs-stage]');
+  const svg = stage.querySelector('svg');
+  const paths = [...svg.querySelectorAll('[data-arc]')];
+  const rings = [...stage.querySelectorAll('[data-ring]')];
+  const list = rings[0].parentElement;
+  const drawn = paths.map(() => 1);
+  const set = (i, p) => {
+    drawn[i] = p = clamp01(p);
+    const gap = (1 - p) / 2;
+    paths[i].style.strokeDasharray = `0 ${gap} ${p} 1`;
+    paths[i].style.visibility = p > 0.001 ? '' : 'hidden';
+  };
+  const layout = () => {
+    const W = stage.clientWidth, H = stage.clientHeight;
+    if (!W || !H) return;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const cx = W / 2;
+    // medidas de layout (offsetTop ignora os transforms da animação)
+    const geo = rings.map((ring) => {
+      const h3 = ring.querySelector('h3'), p = ring.querySelector('p');
+      const gap = parseFloat(getComputedStyle(h3).fontSize) * 0.55;
+      const arcTop = list.offsetTop + ring.offsetTop - gap;
+      const lineH = parseFloat(getComputedStyle(p).lineHeight) || 24;
+      // posição do texto dentro do anel pela diferença de retângulos: o y do GSAP move os dois
+      // igualmente (e com transform o anel vira o offsetParent do <p>, então offsetTop não serve)
+      const pIn = p.getBoundingClientRect().top - ring.getBoundingClientRect().top;
+      const depth = list.offsetTop + ring.offsetTop + pIn + lineH - arcTop; // até o pé da 1ª linha do texto
+      const half = p.offsetWidth / 2 + 24;                            // meia largura + respiro
+      const rMin = (half * half + depth * depth) / (2 * depth);        // raio em que essa corda cabe
+      return { arcTop, rMin };
+    });
+    const cy = Math.max(H, ...geo.map((g) => g.arcTop + g.rMin));
+    geo.forEach((g, i) => {
+      const r = Math.max(cy - g.arcTop, 1);
+      paths[i].setAttribute('d', `M ${(cx - r).toFixed(1)} ${cy.toFixed(1)} A ${r.toFixed(1)} ${r.toFixed(1)} 0 0 1 ${(cx + r).toFixed(1)} ${cy.toFixed(1)}`);
+      set(i, drawn[i]);
+    });
+  };
+  // o palco e cada anel: quando a fonte da Adobe chega, o texto muda de tamanho sem o palco mudar
+  const ro = new ResizeObserver(layout);
+  ro.observe(stage);
+  rings.forEach((ring) => ro.observe(ring));
+  document.fonts?.ready.then(layout);
+  layout();
+  return { set, rings, destroy: () => ro.disconnect() };
+}
+
 /* ---------------------------------------------------------------- motion (GSAP) */
-function Motion() {
+function Motion(arcs) {
   const { gsap, ScrollTrigger, SplitText } = window;
   if (!gsap || !ScrollTrigger) return null;
   gsap.registerPlugin(ScrollTrigger, ...(SplitText ? [SplitText] : []));
   const EASE = 'expo.out';
   const mm = gsap.matchMedia();
+  const cleanups = [];
 
   mm.add({
     motionOK: '(prefers-reduced-motion: no-preference)',
@@ -268,6 +317,42 @@ function Motion() {
       const heroInk = document.querySelector('[data-hero-ink]');
       if (heroInk) gsap.to(heroInk, { yPercent: -18, ease: 'none', scrollTrigger: away() });
       if (sign) gsap.to(sign, { xPercent: -6, ease: 'none', scrollTrigger: away() });
+    }
+
+    /* Por quê, Como, O quê: a tela fica fixa e a rolagem desenha os arcos de dentro para fora.
+       Cada anel entra com o seu arco; o anterior recua; no fim os três voltam juntos. */
+    const why = arcs && document.querySelector('[data-arcs]');
+    if (why) {
+      const { rings, set } = arcs;
+      const words = [...why.querySelectorAll('[data-arcs-word]')];
+      why.classList.add('is-scrolly');
+      rings.forEach((_, i) => set(i, 0));
+      const STEP = 1.2, END = rings.length * STEP + 0.2;
+      const light = (t) => {
+        const active = t >= END - 0.1 ? -1 : Math.min(Math.floor(t / STEP), rings.length - 1);
+        words.forEach((w, i) => w.classList.toggle('is-on', active === -1 || i === active));
+      };
+      const tl = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: { trigger: why, start: 'top top', end: () => '+=' + Math.round(window.innerHeight * (desktop ? 2.6 : 2.1)),
+          pin: true, scrub: 0.6, anticipatePin: 1, invalidateOnRefresh: true, refreshPriority: 1 },
+        onUpdate: () => light(tl.time()),
+      });
+      rings.forEach((ring, i) => {
+        const t = i * STEP, arc = { p: 0 };
+        tl.to(arc, { p: 1, duration: 1, ease: 'power1.inOut', onUpdate: () => set(i, arc.p) }, t);
+        // opacidade, não visibility: o texto continua acessível ao leitor de tela
+        tl.fromTo(ring, { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out', immediateRender: true }, t + 0.35);
+        if (i) tl.to(rings[i - 1], { opacity: 0.28, duration: 0.5 }, t + 0.1);
+      });
+      tl.to(rings.slice(0, -1), { opacity: 1, duration: 0.6 }, END - 0.6);
+      tl.to({}, { duration: 0.5 }); // respiro com a composição completa antes de soltar a tela
+      light(0);
+      cleanups.push(() => {
+        why.classList.remove('is-scrolly');
+        words.forEach((w) => w.classList.remove('is-on'));
+        rings.forEach((_, i) => set(i, 1));
+      });
     }
 
     /* textos: linhas sobem por máscara ao entrar */
@@ -313,24 +398,8 @@ function Motion() {
       if (next) gsap.to(img, { opacity: 0.35, ease: 'none', scrollTrigger: { trigger: next, start: 'top bottom', end: 'top top', scrub: true } });
     });
 
-    /* depoimentos: trilho horizontal fixado, só no desktop */
-    const section = document.querySelector('[data-hscroll]');
-    if (desktop && section) {
-      const track = section.querySelector('[data-track]');
-      section.classList.add('is-pinned');
-      track.removeAttribute('tabindex');
-      // medido pelo último cartão: com overflow visível, scrollWidth não conta o que passa da borda
-      const last = track.lastElementChild;
-      const pad = () => parseFloat(getComputedStyle(track).paddingRight) || 0;
-      const distance = () => Math.max(last.offsetLeft + last.offsetWidth + pad() - track.clientWidth, 0);
-      const tween = gsap.to(track, { x: () => -distance(), ease: 'none',
-        scrollTrigger: { trigger: section, start: 'top top', end: () => '+=' + distance(), pin: true, scrub: 0.5, invalidateOnRefresh: true, anticipatePin: 1 } });
-      return () => {
-        tween.scrollTrigger?.kill();
-        section.classList.remove('is-pinned');
-        track.setAttribute('tabindex', '0');
-      };
-    }
+    // o que não é tween do GSAP (classes, traço dos arcos) volta ao estado final quando a condição muda
+    return () => { cleanups.forEach((fn) => fn()); cleanups.length = 0; };
   });
 
   // as fontes da Adobe mudam a quebra das linhas: medir de novo quando chegarem
@@ -370,8 +439,10 @@ else document.documentElement.classList.remove('ink-wait');
 const header = document.querySelector('[data-header]');
 if (header) Header(header);
 Reveal();
-const accordion = document.querySelector('[data-accordion]');
-if (accordion) Services(accordion);
+const services = document.querySelector('[data-services]');
+if (services) Services(services);
+const arcsSection = document.querySelector('[data-arcs]');
+const arcs = arcsSection ? Arcs(arcsSection) : null;
 document.querySelectorAll('[data-ink-footer]').forEach((s) => ScrollInk(s, INK));
 Smooth();
-Motion();
+Motion(arcs);
