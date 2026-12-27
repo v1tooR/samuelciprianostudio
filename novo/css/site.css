@@ -4,7 +4,7 @@
    títulos e serviços, Neue Haas Grotesk para o texto. Azul para ação e depoimentos.
    Motion: a assinatura se escreve (na capa ao abrir, no rodapé com a rolagem); textos
    sobem por máscara; arcos do Por quê/Como/O quê se desenham com a rolagem; projetos se empilham;
-   nos serviços a foto fixa da esquerda é coberta pela do serviço seguinte. */
+   nos serviços cada cartão sobe por cima do anterior, que afunda e escurece. */
 
 @layer reset, tokens, base, layout, components, motion, utilities;
 
@@ -154,42 +154,60 @@
   .about-note { grid-column: 1; grid-row: 3; max-width: 16.5em; font-size: var(--fs-text); line-height: 1.19; margin-top: 3rem; position: relative; z-index: 2; }
   .about-flora { position: absolute; z-index: 1; right: 2.5%; top: 22%; height: 88%; width: auto; max-width: none; pointer-events: none; }
 
-  /* ---------- serviços */
-  .services { position: relative; padding-top: calc(var(--header-h) + 10svh); padding-bottom: clamp(4rem, 3rem + 6vw, 9rem); }
-  .svc-head { display: grid; grid-template-columns: 34% 1fr; column-gap: var(--gutter); row-gap: 1.5rem; margin-bottom: clamp(4rem, 2rem + 7vw, 11rem); }
-  .svc-title { font-size: var(--fs-text); font-weight: 600; line-height: 1.19; }
-  .svc-intro { max-width: 21.5em; font-size: var(--fs-text); line-height: 1.19; }
-  /* cada serviço é um bloco numerado; no desktop a foto fica numa coluna fixa (ver @media abaixo) */
-  .svc-top { display: flex; align-items: baseline; gap: clamp(.9rem, .5rem + 1.2vw, 2rem); border-top: 1.5px solid var(--c-line); padding-top: clamp(1rem, .6rem + 1vw, 1.75rem); }
-  .svc-n { flex: none; font-family: var(--f-display); font-size: var(--fs-ui); line-height: 1; color: var(--c-red); }
-  .svc-name { font-family: var(--f-display); font-weight: 300; font-size: clamp(2.6rem, 1rem + 4.4vw, 6rem); line-height: 1; letter-spacing: -.035em; }
-  .svc-fig { position: relative; aspect-ratio: 4 / 5; overflow: clip; background: var(--c-surface); }
-  .svc-fig img { width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 100%; }
-  .svc-fig figcaption { position: absolute; left: .75rem; top: .75rem; padding: .35rem .75rem; border-radius: 999px; background: var(--c-bg); color: var(--c-ink);
-    font-size: .8125rem; font-weight: 500; line-height: 1.2; }
-  .svc-body { display: grid; justify-items: start; align-content: start; gap: clamp(1rem, .7rem + 1vw, 1.75rem); padding-top: clamp(1.5rem, 1rem + 2vw, 3rem); padding-bottom: clamp(4rem, 2rem + 9svh, 10rem); }
-  .svc-lead { max-width: 17em; font-size: var(--fs-text); line-height: 1.12; letter-spacing: -.01em; }
-  .svc-desc { max-width: 27em; font-size: var(--fs-ui); line-height: 1.3; color: var(--c-ink-2); }
-  .svc-inc-t { margin-top: .5rem; font-size: var(--fs-label); font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
-  .svc-inc { width: 100%; max-width: 40rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gutter); margin-top: -.5rem; }
-  .svc-inc li { border-top: 1px solid rgba(13, 13, 13, .25); padding-block: .7rem; font-size: clamp(1rem, .8rem + .5vw, 1.35rem); line-height: 1.25; }
-  .svc-cta { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; margin-top: .5rem; color: var(--c-blue); font-size: var(--fs-ui); font-weight: 500;
-    background: linear-gradient(currentColor, currentColor) left calc(100% - .35rem) / 100% 1.5px no-repeat; transition: background-size var(--dur-md) var(--ease-out); }
-  .svc-cta .arrow { transition: translate var(--dur-md) var(--ease-out); }
+  /* ---------- serviços: abertura, cartões empilhados e fechamento */
+  .services { position: relative; }
+  .svc-lede { display: grid; gap: clamp(1rem, .6rem + 1vw, 1.75rem); padding: calc(var(--header-h) + 10svh) var(--margin) clamp(4rem, 3rem + 6vw, 9rem); }
+  .svc-eyebrow { font-size: var(--fs-ui); font-weight: 600; line-height: 1.2; }
+  .svc-statement, .svc-close-t { max-width: 14.5em; color: var(--c-blue); font-size: clamp(2.4rem, .7rem + 4.4vw, 6.25rem); font-weight: 400; line-height: 1.02; letter-spacing: -.03em; }
+  .svc-statement strong { font-weight: 700; }
+
+  /* cada cartão tem as cores dele em variáveis; o JS (desktop) faz o anterior afundar sob o próximo */
+  .svc-stack { position: relative; overflow: clip; background: var(--c-ink); }
+  .svc-card { --bg: var(--c-surface); --fg: var(--c-ink); --accent: var(--c-red); --bar-bg: var(--c-blue); --bar-fg: var(--c-on-dark); --bar-hover: var(--c-ink); --bar-hover-fg: var(--c-bg);
+    position: relative; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto minmax(0, 1fr);
+    column-gap: clamp(2rem, 4vw, 5rem); row-gap: clamp(1.5rem, 5svh, 3.25rem); height: 100svh; min-height: 42rem;
+    padding: calc(var(--header-h) + .75rem) var(--margin) clamp(1.5rem, 5svh, 3rem); background: var(--bg); color: var(--fg); overflow: clip; }
+  .svc-card::after { content: ""; position: absolute; inset: 0; z-index: 4; background: #000; opacity: var(--dim, 0); pointer-events: none; }
+  .svc-card.is-blue { --bg: var(--c-blue); --fg: var(--c-on-dark); --accent: var(--c-on-dark); --bar-bg: var(--c-bg); --bar-fg: var(--c-ink); }
+  .svc-card.is-red { --bg: var(--c-red); --fg: var(--c-ink); --accent: var(--c-ink); --bar-bg: var(--c-ink); --bar-fg: var(--c-bg); --bar-hover: var(--c-bg); --bar-hover-fg: var(--c-ink); }
+  .svc-card.is-ink { --bg: var(--c-ink); --fg: var(--c-on-dark); --accent: var(--c-red); --bar-bg: var(--c-bg); --bar-fg: var(--c-ink); --bar-hover: var(--c-blue); --bar-hover-fg: var(--c-on-dark); }
+  .svc-card.is-red :focus-visible { outline-color: var(--c-ink); }
+  .svc-card.is-red .svc-desc, .svc-card.is-red .svc-inc-t { opacity: 1; } /* tinta sobre vermelho: sem transparência, para manter o contraste */
+  .svc-head { grid-column: 1; grid-row: 1; display: flex; align-items: baseline; gap: clamp(.9rem, .5rem + 1.2vw, 2rem); }
+  .svc-n { flex: none; font-family: var(--f-display); font-size: var(--fs-ui); line-height: 1; color: var(--accent); }
+  .svc-name { font-family: var(--f-display); font-weight: 300; font-size: clamp(2.6rem, 1rem + 4.2vw, 6rem); line-height: .98; letter-spacing: -.035em; }
+  .svc-media { grid-column: 1; grid-row: 2; position: relative; min-height: 0; overflow: clip; background: color-mix(in srgb, currentColor 10%, transparent); }
+  .svc-video { width: 100%; height: 100%; object-fit: cover; }
+  .svc-play { position: absolute; right: .75rem; bottom: .75rem; z-index: 2; min-height: 44px; padding: 0 1rem; border-radius: 999px;
+    background: rgba(13, 13, 13, .55); color: var(--c-on-dark); font-size: .8125rem; font-weight: 500; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    transition: background-color var(--dur-sm); }
+  .svc-play:hover { background: rgba(13, 13, 13, .8); }
+  .svc-play:focus-visible { outline-color: var(--c-on-dark); }
+  .svc-intro { grid-column: 2; grid-row: 1; display: grid; align-content: start; gap: clamp(.75rem, .5rem + .6vw, 1.25rem); }
+  .svc-lead { max-width: 16em; font-size: clamp(1.35rem, .75rem + 1.3vw, 2.4rem); line-height: 1.12; letter-spacing: -.015em; }
+  .svc-desc { max-width: 30em; font-size: clamp(1rem, .9rem + .25vw, 1.2rem); line-height: 1.45; opacity: .78; }
+  .svc-cover { grid-column: 2; grid-row: 2; display: flex; flex-direction: column; min-height: 0; }
+  .svc-inc-t { margin-bottom: .35rem; font-size: .8125rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; opacity: .75; }
+  .svc-inc { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gutter); margin-bottom: 1.5rem; }
+  .svc-inc li { border-bottom: 1px solid color-mix(in srgb, currentColor 32%, transparent); padding-block: .6rem; font-size: clamp(.95rem, .8rem + .35vw, 1.2rem); line-height: 1.25; }
+  .svc-bar { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.6rem; padding: .85rem 1.35rem .85rem 1.6rem;
+    border-radius: 999px; background: var(--bar-bg); color: var(--bar-fg); font-size: clamp(1rem, .85rem + .4vw, 1.3rem); font-weight: 500; line-height: 1.2;
+    transition: background-color var(--dur-sm), color var(--dur-sm); }
+  .svc-bar > span:first-child, .svc-arrow { transition: translate var(--dur-md) var(--ease-out); }
+  .svc-arrow { flex: none; width: 1.35em; height: 1.35em; background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 12h15m-6-6 6 6-6 6' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 12h15m-6-6 6 6-6 6' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E") center / contain no-repeat; }
   @media (hover: hover) {
-    .svc-cta:hover { background-size: 0 1.5px; background-position: right calc(100% - .35rem); }
-    .svc-cta:hover .arrow { translate: .3rem 0; }
+    .svc-bar:hover { background: var(--bar-hover); color: var(--bar-hover-fg); }
+    .svc-bar:hover > span:first-child { translate: .35rem 0; }
+    .svc-bar:hover .svc-arrow { translate: .25rem 0; }
   }
-  /* desktop: a coluna da esquerda segura as quatro fotos no mesmo lugar (empilhadas e fixas);
-     a da direita rola. O JS recorta a de cima conforme o próximo serviço chega. */
-  @media (min-width: 1024px) {
-    .svc-list { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: repeat(8, auto); column-gap: clamp(2rem, 1rem + 4vw, 6rem); }
-    .svc { display: contents; }
-    .svc-fig { grid-column: 1; grid-row: 1 / -1; align-self: start; position: sticky; top: calc(var(--header-h) + 1rem); max-height: calc(100svh - var(--header-h) - 2rem); }
-    .svc-top, .svc-body { grid-column: 2; }
-    .svc:last-child .svc-body { padding-bottom: 0; }
-    .js .svc + .svc .svc-fig { clip-path: inset(100% 0 0 0); }
-  }
+
+  .svc-close { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: clamp(2rem, 4vw, 5rem); row-gap: 2rem; align-items: end;
+    padding: clamp(5rem, 3rem + 8vw, 11rem) var(--margin) clamp(4rem, 3rem + 6vw, 9rem); }
+  .svc-close-side { display: grid; justify-items: start; gap: 1.25rem; }
+  .svc-close-side > p { color: var(--c-blue); font-size: var(--fs-text); font-weight: 500; line-height: 1.12; letter-spacing: -.01em; }
+  .svc-close-links { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; }
 
   /* ---------- Por quê, Como, O quê: arcos concêntricos (geometria calculada no JS) */
   .why { position: relative; }
@@ -317,8 +335,15 @@
     .about-note { grid-column: 1; grid-row: 2; align-self: end; margin-right: var(--gutter); }
     .about-flora { right: -6%; top: auto; bottom: -4%; height: 52%; opacity: .95; }
     .about-photo { position: relative; z-index: 2; }
-    .svc-head { grid-template-columns: 1fr; }
-    .svc-fig { width: min(100%, 30rem); margin-top: clamp(1.25rem, 3vw, 2rem); }
+    /* serviços: o cartão vira uma coluna (título, vídeo, texto, lista, convite) e cresce com o conteúdo */
+    .svc-stack { background: transparent; }
+    .svc-card { display: flex; flex-direction: column; height: auto; min-height: 0; gap: clamp(1.25rem, 3vw, 2rem);
+      padding: clamp(1.75rem, 5vw, 3rem) var(--margin) clamp(2.25rem, 6vw, 3.5rem); border-radius: 1.25rem 1.25rem 0 0; }
+    .svc-card + .svc-card { margin-top: -1.25rem; }
+    .svc-media { aspect-ratio: 16 / 9; }
+    .svc-inc { margin-bottom: 1.75rem; }
+    .svc-bar { margin-top: 0; }
+    .svc-close { grid-template-columns: 1fr; }
     .quotes { grid-template-columns: 1fr; }
     .quotes-title { max-width: 12em; }
     .contact { grid-template-columns: 1fr; grid-template-rows: auto; row-gap: 2.5rem; }
@@ -343,8 +368,9 @@
     .about-photo { grid-column: 1; grid-row: 2; width: 100%; margin: 0; }
     .about-flora { position: static; grid-column: 2; grid-row: 2; align-self: end; height: auto; width: 125%; max-width: none; margin-left: -12%; }
     .about-note { grid-column: 1 / -1; grid-row: 3; align-self: start; margin: 0; max-width: 15em; }
-    .svc-name { font-size: clamp(2.3rem, 1rem + 6.5vw, 3.5rem); }
-    .svc-inc { grid-template-columns: 1fr; }
+    .svc-name { font-size: clamp(2.4rem, 1rem + 7vw, 3.5rem); }
+    .svc-bar { min-height: 3.25rem; padding-left: 1.35rem; }
+    .svc-play { right: .5rem; bottom: .5rem; min-height: 2.25rem; padding: 0 .8rem; font-size: .75rem; }
     .why-stage { min-height: 40rem; }
     .why-title { font-size: clamp(1.35rem, 1rem + 1.6vw, 1.75rem); }
     .why-rings { top: calc(var(--header-h) + 3.75rem); bottom: 2.5rem; justify-content: center; gap: clamp(3rem, 8svh, 5rem); }
@@ -382,7 +408,7 @@
   .split-line { padding-bottom: .08em; margin-bottom: -.08em; }
 
   @media (prefers-reduced-motion: reduce) {
-    .hd, .hd-logo, .js .q-hi, .why-title span { transition: none; }
+    .hd, .hd-logo, .js .q-hi, .why-title span, .svc-bar, .svc-bar > span:first-child, .svc-arrow { transition: none; }
   }
 }
 

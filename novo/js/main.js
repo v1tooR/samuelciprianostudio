@@ -176,53 +176,76 @@ function ScrollInk(section, color) {
 }
 
 /* ---------------------------------------------------------------- serviços */
-// Blocos numerados. No desktop as fotos ficam empilhadas numa coluna fixa: a foto do serviço
-// seguinte sobe por cima (recorte de baixo para cima) conforme o título dele chega na tela.
-// No celular cada foto está no seu bloco e se revela ao entrar. Sem JS: tudo visível.
-function Services(list) {
+// Cartões empilhados (o movimento fica no Motion, com GSAP). Aqui: o convite de cada cartão
+// já escreve o assunto no formulário, e os vídeos. Cada vídeo só baixa quando o cartão se
+// aproxima, toca enquanto está à vista e pausa fora dela ou com a aba oculta. O botão
+// Pausar/Reproduzir vale sempre (são laços de mais de 5 s); com movimento reduzido nada toca
+// sozinho e fica o pôster. Sem JS: o pôster de cada vídeo.
+function Services(section) {
   const ac = new AbortController();
   const { signal } = ac;
-  const items = [...list.querySelectorAll('.svc')].map((el) => ({
-    top: el.querySelector('.svc-top'), fig: el.querySelector('[data-svc-fig]'), img: el.querySelector('[data-svc-fig] img'),
-  }));
 
-  // "Conversar sobre este serviço" já deixa o assunto escrito no formulário
-  list.querySelectorAll('[data-service]').forEach((a) => a.addEventListener('click', () => {
+  section.querySelectorAll('[data-service]').forEach((a) => a.addEventListener('click', () => {
     const msg = document.querySelector('[data-contact-form] textarea[name="mensagem"]');
     if (msg && !msg.value.trim()) msg.value = `Tenho interesse em ${a.dataset.service}. `;
   }, { signal }));
 
-  const desktop = mq('(min-width: 1024px)');
-  let near = false, queued = false;
-  const paint = (it, p) => {
-    it.fig.style.clipPath = p >= 1 ? 'inset(0 0 0 0)' : `inset(${((1 - p) * 100).toFixed(2)}% 0 0 0)`;
-    it.img.style.scale = reduce() ? '' : (1.12 - 0.12 * p).toFixed(4);
+  const medias = [...section.querySelectorAll('[data-svc-media]')].map((el) => ({
+    el, video: el.querySelector('video'), btn: el.querySelector('[data-svc-toggle]'), visible: false, choice: null,
+  })).filter((m) => m.video && m.video.dataset.src);
+  if (!medias.length || !('IntersectionObserver' in window)) return { destroy: () => ac.abort() };
+
+  const load = (m) => {
+    if (m.video.getAttribute('src')) return;
+    m.video.preload = 'auto';
+    m.video.src = m.video.dataset.src;
   };
-  const update = () => {
+  // no desktop o cartão de baixo continua "na tela" enquanto o seguinte o cobre: quando o topo
+  // do próximo cartão passa do topo do vídeo, ele está escondido e pausa
+  const cards = [...section.querySelectorAll('[data-svc-card]')];
+  medias.forEach((m) => { m.next = cards[cards.indexOf(m.el.closest('[data-svc-card]')) + 1] || null; m.covered = false; });
+  // choice: null = automático; 'play' | 'pause' = o que a pessoa escolheu no botão
+  const sync = (m) => {
+    const wants = m.choice ? m.choice === 'play' : !reduce();
+    if (m.visible && !m.covered && !document.hidden && wants) { load(m); m.video.play()?.catch(() => {}); }
+    else if (!m.video.paused) m.video.pause();
+  };
+  const label = (m) => { m.btn.textContent = m.video.paused ? 'Reproduzir vídeo' : 'Pausar vídeo'; };
+
+  medias.forEach((m) => {
+    m.btn.hidden = false;
+    label(m);
+    m.video.addEventListener('play', () => label(m), { signal });
+    m.video.addEventListener('pause', () => label(m), { signal });
+    m.video.addEventListener('error', () => { m.btn.hidden = true; }, { signal }); // sem o arquivo, fica o pôster
+    m.btn.addEventListener('click', () => {
+      m.choice = m.video.paused ? 'play' : 'pause';
+      if (m.choice === 'play') { load(m); m.video.play()?.catch(() => {}); } else m.video.pause();
+    }, { signal });
+  });
+  const byEl = new Map(medias.map((m) => [m.el, m]));
+  // perto (para já ir baixando) e à vista (para tocar)
+  const near = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (e.isIntersecting && !reduce()) { load(byEl.get(e.target)); near.unobserve(e.target); }
+  }), { rootMargin: '60% 0px' });
+  const seen = new IntersectionObserver((entries) => entries.forEach((e) => {
+    const m = byEl.get(e.target); m.visible = e.isIntersecting; sync(m);
+  }), { threshold: 0.25 });
+  medias.forEach((m) => { near.observe(m.el); seen.observe(m.el); });
+  let queued = false;
+  const checkCover = () => {
     queued = false;
-    const vh = window.innerHeight, wide = desktop.matches, still = reduce();
-    items.forEach((it, i) => {
-      if (wide && i === 0) { paint(it, 1); return; } // a primeira foto já está no lugar
-      if (!wide && still) { paint(it, 1); return; }  // celular sem movimento: nada escondido
-      // desktop: pelo título do serviço (a foto está fixa); celular: pela própria foto
-      const y = (wide ? it.top : it.fig).getBoundingClientRect().top;
-      let p = wide ? clamp01((vh * 0.95 - y) / (vh * 0.5)) : clamp01((vh * 1.02 - y) / (vh * 0.42));
-      if (still) p = p >= 0.5 ? 1 : 0; // movimento reduzido: troca seca, sem deslizar
-      paint(it, p);
+    medias.forEach((m) => {
+      if (!m.visible && !m.covered) return;
+      // o que sobra do vídeo na tela vai do topo dele (ou da borda da tela) até o topo do próximo cartão
+      const covered = !!m.next && m.next.getBoundingClientRect().top <= Math.max(m.el.getBoundingClientRect().top, 0) + 1;
+      if (covered !== m.covered) { m.covered = covered; sync(m); }
     });
   };
-  const onScroll = () => { if (near && !queued) { queued = true; requestAnimationFrame(update); } };
-  // só trabalha enquanto a lista está perto da tela
-  const io = new IntersectionObserver(([e]) => { near = e.isIntersecting; if (near) onScroll(); }, { rootMargin: '25% 0px' });
-  io.observe(list);
-  window.addEventListener('scroll', onScroll, { passive: true, signal });
-  window.addEventListener('resize', onScroll, { passive: true, signal });
-  desktop.addEventListener('change', onScroll, { signal });
-  update();
-  signal.addEventListener('abort', () => {
-    io.disconnect();
-    items.forEach((it) => { it.fig.style.clipPath = ''; it.img.style.scale = ''; });
-  });
+  window.addEventListener('scroll', () => { if (!queued && medias.some((m) => m.visible)) { queued = true; requestAnimationFrame(checkCover); } }, { passive: true, signal });
+  document.addEventListener('visibilitychange', () => medias.forEach(sync), { signal });
+  mq('(prefers-reduced-motion: reduce)').addEventListener('change', () => medias.forEach(sync), { signal });
+  signal.addEventListener('abort', () => { near.disconnect(); seen.disconnect(); medias.forEach((m) => m.video.pause()); });
   return { destroy: () => ac.abort() };
 }
 
@@ -389,6 +412,19 @@ function Motion(arcs) {
         scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
     });
 
+    /* serviços: o título e o texto de cada cartão sobem ao chegar; no desktop (cartões de uma
+       tela), o anterior afunda a metade da altura e escurece enquanto o seguinte sobe por cima */
+    const cards = gsap.utils.toArray('[data-svc-card]');
+    cards.forEach((card, i) => {
+      gsap.from(card.querySelectorAll('.svc-head, .svc-intro'), { y: 48, opacity: 0, duration: 1.1, ease: EASE, stagger: 0.08,
+        scrollTrigger: { trigger: card, start: 'top 70%', once: true } });
+      if (!desktop || !i) return;
+      const prev = cards[i - 1];
+      gsap.timeline({ scrollTrigger: { trigger: card, start: 'top bottom', end: 'top top', scrub: true, invalidateOnRefresh: true } })
+        .fromTo(prev, { yPercent: 0, '--dim': 0 }, { yPercent: 50, '--dim': 0.55, ease: 'none' }, 0)
+        .fromTo(prev.querySelector('.svc-media'), { scale: 1 }, { scale: 0.9, ease: 'none' }, 0);
+    });
+
     /* projetos: cada tela entra com a imagem se assentando; a de baixo escurece ao ser coberta */
     const panels = gsap.utils.toArray('.pj');
     panels.forEach((pj, i) => {
@@ -439,7 +475,7 @@ else document.documentElement.classList.remove('ink-wait');
 const header = document.querySelector('[data-header]');
 if (header) Header(header);
 Reveal();
-const services = document.querySelector('[data-services]');
+const services = document.querySelector('#servicos');
 if (services) Services(services);
 const arcsSection = document.querySelector('[data-arcs]');
 const arcs = arcsSection ? Arcs(arcsSection) : null;
