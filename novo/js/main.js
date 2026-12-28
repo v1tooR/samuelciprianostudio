@@ -386,10 +386,14 @@ function Motion(arcs) {
           onSplit: (self) => gsap.from(self.lines, { yPercent: 110, duration: 1.1, ease: EASE, stagger: 0.08,
             scrollTrigger: { trigger: el, start: 'top 85%', once: true } }) });
       });
+      /* palavra por palavra: o texto acende com a rolagem; com data-lit="secao", termina quando a seção encosta no topo */
       gsap.utils.toArray('[data-lit]').forEach((el) => {
+        const bySection = el.dataset.lit === 'secao';
         SplitText.create(el, { type: 'words', aria: 'none', autoSplit: true,
-          onSplit: (self) => gsap.fromTo(self.words, { opacity: 0.16 }, { opacity: 1, ease: 'none', stagger: 0.12,
-            scrollTrigger: { trigger: el, start: 'top 80%', end: 'bottom 45%', scrub: 0.6 } }) });
+          onSplit: (self) => gsap.fromTo(self.words, { opacity: bySection ? 0.18 : 0.16 }, { opacity: 1, ease: 'none', stagger: bySection ? 0.1 : 0.12,
+            scrollTrigger: bySection
+              ? { trigger: el, start: 'top 80%', endTrigger: el.closest('section'), end: 'top top', scrub: true }
+              : { trigger: el, start: 'top 80%', end: 'bottom 45%', scrub: 0.6 } }) });
       });
     }
 

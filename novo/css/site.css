@@ -148,7 +148,7 @@
   /* ---------- sobre */
   .about { position: relative; min-height: 100svh; overflow: clip; display: grid; grid-template-columns: 51.75% 19.3% 1fr; grid-template-rows: auto 1fr auto;
     padding: calc(var(--header-h) + 8.5svh) var(--margin) clamp(1.25rem, 3svh, 2rem) var(--margin); }
-  .about-lead { grid-column: 1 / 3; grid-row: 1; position: relative; z-index: 2; max-width: 12.4em; font-size: var(--fs-lead); font-weight: 400; line-height: 1; letter-spacing: 0; }
+  .about-lead { grid-column: 1 / 3; grid-row: 1; position: relative; z-index: 2; max-width: 11.7em; font-size: var(--fs-lead); font-weight: 400; line-height: 1; letter-spacing: 0; }
   .about-photo { grid-column: 2; grid-row: 1; align-self: start; margin-top: .1em; aspect-ratio: 3 / 4; overflow: clip; background: var(--c-surface); margin-left: -.1rem; }
   .about-photo img { width: 100%; height: 100%; object-fit: cover; }
   .about-note { grid-column: 1; grid-row: 3; max-width: 16.5em; font-size: var(--fs-text); line-height: 1.19; margin-top: 3rem; position: relative; z-index: 2; }
@@ -203,11 +203,10 @@
     .svc-bar:hover .svc-arrow { translate: .25rem 0; }
   }
 
-  .svc-close { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: clamp(2rem, 4vw, 5rem); row-gap: 2rem; align-items: end;
+  .svc-close { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: clamp(2rem, 4vw, 5rem); row-gap: 2rem; align-items: start;
     padding: clamp(5rem, 3rem + 8vw, 11rem) var(--margin) clamp(4rem, 3rem + 6vw, 9rem); }
-  .svc-close-side { display: grid; justify-items: start; gap: 1.25rem; }
+  .svc-close-side { display: grid; justify-items: start; gap: 1.25rem; padding-top: .3rem; }
   .svc-close-side > p { color: var(--c-blue); font-size: var(--fs-text); font-weight: 500; line-height: 1.12; letter-spacing: -.01em; }
-  .svc-close-links { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; }
 
   /* ---------- Por quê, Como, O quê: arcos concêntricos (geometria calculada no JS) */
   .why { position: relative; }
@@ -230,9 +229,9 @@
   .pj-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .pj a::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(13, 13, 13, .55), rgba(13, 13, 13, 0) 45%); }
   .pj-cap { position: absolute; z-index: 1; left: var(--margin); right: var(--margin); bottom: clamp(5rem, 2rem + 6svh, 8rem); display: grid; gap: .35em; }
-  .pj-cap h3 { font-size: var(--fs-lead); font-weight: 400; line-height: 1.05; }
+  .pj-cap :is(h2, h3) { font-size: var(--fs-lead); font-weight: 400; line-height: 1.05; }
   .pj-cap p { font-size: clamp(1.05rem, .55rem + 1.25vw, 1.9rem); font-weight: 600; line-height: 1.2; }
-  .pj a:hover .pj-cap h3 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .12em; }
+  .pj a:hover .pj-cap :is(h2, h3) { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .12em; }
 
   /* ---------- depoimentos */
   .quotes { position: relative; display: grid; grid-template-columns: calc(26.1% - var(--margin)) 1fr; column-gap: var(--margin); row-gap: 2.5rem; min-height: 100svh;
@@ -326,6 +325,32 @@
   .cta-band .cta-side { grid-column: 9 / -1; display: grid; gap: 1.5rem; justify-items: start; }
   .cta-band .btn-light { color: var(--c-ink); }
 
+  /* ---------- páginas de projeto: título grande, capa inteira, texto e imagens; o próximo projeto usa a tela da home */
+  .cs-hero { padding: calc(var(--header-h) + clamp(2.5rem, 9svh, 7rem)) var(--margin) clamp(2rem, 1rem + 3vw, 4rem); }
+  .cs-title { color: var(--c-blue); font-family: var(--f-display); font-weight: 300; font-size: var(--fs-huge); line-height: .92; letter-spacing: -.04em; }
+  .cs-facts { display: flex; flex-wrap: wrap; gap: 1.5rem clamp(2.5rem, 6vw, 7rem); margin-top: clamp(2rem, 1rem + 3vw, 4rem); font-size: var(--fs-ui); line-height: 1.25; }
+  .cs-facts dt { font-weight: 600; }
+  .cs-facts dd { max-width: 20em; }
+  .cs-cover { background: var(--c-surface); overflow: clip; }
+  .cs-cover img, .cs-shot img { width: 100%; }
+  .cs-context { padding-block: var(--space-section) clamp(4rem, 2rem + 6vw, 8rem); }
+  .cs-context h2 { font-size: var(--fs-ui); font-weight: 600; line-height: 1.2; margin-bottom: clamp(1rem, .6rem + 1vw, 1.75rem); }
+  .cs-context p { max-width: 24em; font-size: clamp(1.6rem, .7rem + 2.7vw, 3.75rem); line-height: 1.08; letter-spacing: -.02em; }
+  .cs-points { padding-bottom: var(--space-section); }
+  .cs-points > div { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--gutter); row-gap: 1rem; padding-block: clamp(1.75rem, 3.5vw, 3rem); border-top: 1.5px solid var(--c-ink); }
+  .cs-points > div:last-child { border-bottom: 1.5px solid var(--c-ink); }
+  .cs-points dt { font-family: var(--f-display); font-size: var(--fs-h3); font-weight: 300; line-height: 1.04; letter-spacing: -.03em; }
+  .cs-points dd { max-width: 38em; font-size: var(--fs-lede); line-height: 1.4; }
+  .cs-gallery { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(2rem, 1rem + 3vw, 4rem) var(--margin); padding-bottom: var(--space-section); }
+  .cs-shot { grid-column: 1 / -1; }
+  .cs-shot.is-wide { grid-column: 4 / -1; }
+  .cs-shot.is-left { grid-column: 1 / span 6; align-self: end; }
+  .cs-shot.is-right { grid-column: 7 / -1; align-self: end; }
+  .cs-frame { overflow: clip; background: var(--c-surface); }
+  .cs-shot figcaption { margin-top: .75rem; font-size: 1rem; line-height: 1.3; }
+  .cs-next .pj { position: relative; }
+  .cs-next-t { position: absolute; z-index: 1; left: var(--margin); top: calc(var(--header-h) + 1rem); font-size: var(--fs-ui); font-weight: 600; line-height: 1.2; }
+
   /* ---------- tablet */
   @media (max-width: 1023px) {
     .hero-role { left: auto; right: var(--margin); top: calc(var(--header-h) + 4svh); }
@@ -356,6 +381,9 @@
 
   /* ---------- celular: recomposição */
   @media (max-width: 760px) {
+    .cs-title { font-size: clamp(3rem, 15.5vw, 6rem); }
+    .cs-points > div { grid-template-columns: 1fr; }
+    .cs-shot:nth-child(n) { grid-column: 1 / -1; }
     .hero { height: auto; min-height: 0; overflow: visible; }
     .hero-stage { position: relative; height: 86svh; min-height: 32rem; overflow: clip; }
     .hero-sign { top: 55%; }
